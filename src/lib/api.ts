@@ -48,7 +48,11 @@ async function apiRequest(path: string, options: RequestInit = {}) {
     ...(options.headers || {}),
   };
 
-  const response = await fetch(path, {
+  const API_BASE_URL = (
+    import.meta.env.VITE_API_BASE_URL || ''
+  ).replace(/\/+$/, '');
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     headers,
   });

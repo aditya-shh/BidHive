@@ -47,7 +47,7 @@ if (process.env.CLOUDINARY_CLOUD_NAME) {
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.PORT) || 3000;
 
   // Initialize Pusher Client
   let pusherClient: Pusher | null = null;
@@ -70,6 +70,37 @@ async function startServer() {
     }
     return pusherClient;
   };
+
+  // CORS configuration for the Vercel frontend
+  const allowedOrigins = (process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(Boolean);
+
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+
+    if (origin && allowedOrigins.includes(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader(
+        'Access-Control-Allow-Headers',
+        'Content-Type, Authorization'
+      );
+      res.setHeader(
+        'Access-Control-Allow-Methods',
+        'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+      );
+    }
+
+    if (req.method === 'OPTIONS') {
+      return res.sendStatus(
+        origin && allowedOrigins.includes(origin) ? 204 : 403
+      );
+    }
+
+    next();
+  });
 
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ limit: '50mb', extended: true }));
